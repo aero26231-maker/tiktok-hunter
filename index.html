@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TIKTOK HUNTER</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#080b13;color:#edf5ff;font-family:Arial;padding:18px}
+main{max-width:650px;margin:25px auto;background:#111a29;border:1px solid #263b52;border-radius:20px;padding:22px}
+h1{text-align:center;letter-spacing:2px;color:#fff}
+h1 span{color:#52d9ff}
+.sub{text-align:center;color:#8295ae}
+label{display:block;margin:18px 0 9px}
+select,input,button{width:100%;padding:14px;border-radius:10px;border:1px solid #34465d;background:#091321;color:white;font-size:15px}
+button{background:#087fae;border:0;margin-top:13px;font-weight:bold;cursor:pointer}
+button.secondary{background:#26364a}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.stat{background:#091321;padding:15px;border-radius:12px;text-align:center}
+.stat strong{display:block;font-size:24px;color:#52d9ff;margin-top:8px}
+.item{background:#091321;border:1px solid #25374c;padding:14px;border-radius:10px;margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.status{font-size:12px;color:#f3c86c}
+#results{margin-top:18px}
+.note{font-size:12px;color:#91a2b8;line-height:1.8;margin-top:18px}
+</style>
+</head>
+<body>
+<main>
+<h1>TIKTOK <span>HUNTER</span></h1>
+<p class="sub">RARE USERNAME GENERATOR</p>
+
+<label>طول اليوزر</label>
+<select id="length">
+<option value="3">ثلاثي</option>
+<option value="4">رباعي</option>
+<option value="5" selected>خماسي</option>
+</select>
+
+<label>نوع اليوزر</label>
+<select id="kind">
+<option value="rare">نادر</option>
+<option value="letters">حروف فقط</option>
+<option value="mixed">حروف وأرقام</option>
+</select>
+
+<label>عدد اليوزرات</label>
+<select id="amount">
+<option value="20">20</option>
+<option value="50">50</option>
+<option value="100">100</option>
+</select>
+
+<button onclick="generate()">توليد اليوزرات</button>
+<button class="secondary" onclick="copyAll()">نسخ جميع النتائج</button>
+
+<div class="stats">
+<div class="stat">عدد اليوزرات<strong id="total">0</strong></div>
+<div class="stat">صيغ صحيحة<strong id="valid">0</strong></div>
+<div class="stat">نسبة صحة الصيغة<strong id="percent">0%</strong></div>
+<div class="stat">توفر مؤكد<strong id="available">0</strong></div>
+</div>
+
+<div id="results"></div>
+
+<p class="note">
+ملاحظة: صحة الصيغة لا تعني أن اليوزر متاح.
+حالة التوفر غير مفحوصة حتى يتم ربط مصدر تحقق موثوق.
+</p>
+</main>
+
+<script>
+let usernames=[];
+
+function randomChar(chars){
+ return chars[Math.floor(Math.random()*chars.length)];
+}
+
+function generateName(length,kind){
+ let letters="abcdefghijklmnopqrstuvwxyz";
+ let digits="0123456789";
+ let rare="qzxvkj";
+ let chars=kind==="letters"?letters:
+ kind==="mixed"?letters+digits:
+ letters+digits+rare;
+
+ let name="";
+ for(let i=0;i<length;i++){
+  name+=randomChar(chars);
+ }
+ return name;
+}
+
+function validName(name){
+ return /^[a-zA-Z0-9._]+$/.test(name)&&
+ !name.startsWith(".")&&!name.endsWith(".");
+}
+
+function generate(){
+ let length=Number(document.getElementById("length").value);
+ let amount=Number(document.getElementById("amount").value);
+ let kind=document.getElementById("kind").value;
+ let unique=new Set();
+
+ while(unique.size<amount){
+  unique.add(generateName(length,kind));
+ }
+
+ usernames=[...unique];
+ render();
+}
+
+function render(){
+ let valid=usernames.filter(validName).length;
+ document.getElementById("total").textContent=usernames.length;
+ document.getElementById("valid").textContent=valid;
+ document.getElementById("percent").textContent=
+ (usernames.length?valid/usernames.length*100:0).toFixed(1)+"%";
+ document.getElementById("available").textContent="0";
+
+ document.getElementById("results").innerHTML=
+ usernames.map(name=>`
+ <div class="item">
+ <strong dir="ltr">${name}</strong>
+ <span class="status">${validName(name)?"غير مفحوص":"صيغة غير صحيحة"}</span>
+ </div>`).join("");
+}
+
+function copyAll(){
+ if(!usernames.length)return;
+ navigator.clipboard.writeText(usernames.join("\n"))
+ .then(()=>alert("تم نسخ اليوزرات"));
+}
+</script>
+</body>
+</html>
