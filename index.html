@@ -7,93 +7,161 @@
 <title>TikTok Hunter</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#090d18;color:#fff;font-family:Arial,sans-serif;padding:22px}
-.container{max-width:650px;margin:auto}
-h1{text-align:center;color:#62e8f5;font-size:30px}
-.subtitle{text-align:center;color:#aab5c8}
-.panel{background:#151d30;border:1px solid #293750;border-radius:15px;padding:18px;margin-top:18px}
-button,select{padding:13px;border:0;border-radius:9px;font-size:16px}
-button{background:#54dce9;color:#07131c;font-weight:bold;cursor:pointer;width:100%;margin-top:12px}
-select{background:#26334b;color:white;width:100%;margin-top:8px}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;text-align:center}
-.stat{background:#202c42;padding:13px;border-radius:10px}
-.stat strong{display:block;font-size:22px;color:#60e5f0}
-.results{margin-top:15px;display:grid;gap:8px}
-.item{background:#202c42;padding:12px;border-radius:9px;display:flex;justify-content:space-between;align-items:center}
-.status{color:#ffd36a;font-size:13px}
-small{color:#aab5c8;line-height:1.8}
+body{margin:0;background:#090d18;color:#fff;font-family:Arial;padding:20px}
+.container{max-width:700px;margin:auto}
+h1{text-align:center;color:#60e5f0}
+.sub{text-align:center;color:#aab5c8}
+.panel{background:#151d30;border:1px solid #293750;border-radius:15px;padding:16px;margin:16px 0}
+select,button{padding:12px;border:0;border-radius:9px;font-size:15px}
+select{width:100%;background:#26334b;color:white;margin-top:8px}
+button{cursor:pointer;font-weight:bold}
+.generate{width:100%;margin-top:12px;background:#54dce9;color:#07131c}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat{background:#202c42;padding:12px;border-radius:10px}
+.stat strong{display:block;font-size:23px;color:#60e5f0}
+.item{background:#202c42;padding:12px;border-radius:10px;margin-top:9px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.username{font-weight:bold;font-size:17px}
+.status{font-size:13px;color:#ffd36a;margin-top:8px}
+.actions{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+.actions button{flex:1;min-width:85px;font-size:12px}
+.open{background:#54dce9;color:#07131c}
+.available{background:#145b3c;color:white}
+.used{background:#74313a;color:white}
+.unknown{background:#414c62;color:white}
+.note{color:#aab5c8;font-size:13px;line-height:1.8}
 </style>
 </head>
 <body>
 <div class="container">
 <h1>⚡ TIKTOK HUNTER</h1>
-<p class="subtitle">Username Generator</p>
+<p class="sub">Username Generator & Tracker</p>
 
 <div class="panel">
-<label>اختر طول اليوزر</label>
+<label>طول اليوزر</label>
 <select id="length">
 <option value="3">3 خانات</option>
 <option value="4">4 خانات</option>
 <option value="5" selected>5 خانات</option>
 </select>
-<button onclick="generate()">توليد اليوزرات</button>
+<button class="generate" onclick="generate()">توليد 40 يوزر</button>
 </div>
 
 <div class="panel">
 <div class="stats">
-<div class="stat"><strong id="total">0</strong>النتائج</div>
-<div class="stat"><strong id="valid">0</strong>صالحة شكلياً</div>
-<div class="stat"><strong id="checked">0</strong>تم التحقق</div>
+<div class="stat"><strong id="total">0</strong>المجموع</div>
+<div class="stat"><strong id="availableCount">0</strong>متاح مؤكد</div>
+<div class="stat"><strong id="percentage">0%</strong>نسبة التوفر</div>
 </div>
-<div class="results" id="results"></div>
+<p class="note" id="progress">لم يتم فحص أي اسم بعد.</p>
 </div>
 
 <div class="panel">
-<h3>معلومات الفحص</h3>
-<small>
-النتائج هنا مولّدة وليست فحصاً حقيقياً للتوفر.
-كل يوزر يظهر بحالة «غير مفحوص» حتى يتم التحقق منه
-من خلال تيك توك. لا توجد نسبة توفر مؤكدة دون فحص فعلي.
-</small>
+<h3>قائمة اليوزرات</h3>
+<div id="results"></div>
+</div>
+
+<div class="panel">
+<p class="note">
+طريقة الاستخدام: افتح اليوزر في تيك توك، ثم تحقق من إمكانية اختياره من إعدادات اسم المستخدم. بعد التأكد اختر حالته هنا. عدم العثور على صفحة حساب لا يعني أن الاسم متاح.
+</p>
 </div>
 </div>
 
 <script>
-function generate(){
- const n=Number(document.getElementById("length").value);
- const chars="abcdefghijklmnopqrstuvwxyz0123456789_.";
- const used=new Set();
- while(used.size<40){
-  let name="";
-  for(let i=0;i<n;i++){
-   name+=chars[Math.floor(Math.random()*chars.length)];
-  }
-  if(!name.startsWith(".") && !name.endsWith(".") && !name.includes("..")){
-   used.add(name);
-  }
- }
+let names=[];
+
+function updateStats(){
+ const checked=names.filter(x=>x.status!=="غير مفحوص");
+ const available=names.filter(x=>x.status==="متاح");
+ const percent=checked.length?
+ Math.round(available.length/checked.length*100):0;
+
+ document.getElementById("total").textContent=names.length;
+ document.getElementById("availableCount").textContent=available.length;
+ document.getElementById("percentage").textContent=percent+"%";
+ document.getElementById("progress").textContent=
+ "تم التحقق من "+checked.length+" من "+names.length+" يوزر.";
+}
+
+function setStatus(index,status){
+ names[index].status=status;
+ render();
+}
+
+function render(){
  const results=document.getElementById("results");
  results.innerHTML="";
- [...used].forEach(name=>{
-  const item=document.createElement("div");
-  item.className="item";
-  const username=document.createElement("b");
-  username.textContent="@"+name;
+
+ names.forEach((item,index)=>{
+  const card=document.createElement("div");
+  card.className="item";
+
+  const top=document.createElement("div");
+  top.className="top";
+
+  const username=document.createElement("span");
+  username.className="username";
+  username.textContent="@"+item.name;
+
   const status=document.createElement("span");
   status.className="status";
-  status.textContent="غير مفحوص";
-  const copy=document.createElement("button");
-  copy.textContent="نسخ";
-  copy.style.width="65px";
-  copy.style.margin="0";
-  copy.onclick=()=>navigator.clipboard.writeText(name);
-  item.append(username,status,copy);
-  results.appendChild(item);
+  status.textContent=item.status;
+
+  top.append(username,status);
+
+  const actions=document.createElement("div");
+  actions.className="actions";
+
+  const open=document.createElement("button");
+  open.className="open";
+  open.textContent="فتح في تيك توك";
+  open.onclick=()=>{
+   window.open("https://www.tiktok.com/@"+item.name,"_blank");
+  };
+
+  const available=document.createElement("button");
+  available.className="available";
+  available.textContent="متاح";
+  available.onclick=()=>setStatus(index,"متاح");
+
+  const used=document.createElement("button");
+  used.className="used";
+  used.textContent="مستخدم";
+  used.onclick=()=>setStatus(index,"مستخدم");
+
+  const reset=document.createElement("button");
+  reset.className="unknown";
+  reset.textContent="إلغاء الفحص";
+  reset.onclick=()=>setStatus(index,"غير مفحوص");
+
+  actions.append(open,available,used,reset);
+  card.append(top,actions);
+  results.appendChild(card);
  });
- document.getElementById("total").textContent=used.size;
- document.getElementById("valid").textContent=used.size;
- document.getElementById("checked").textContent="0";
+
+ updateStats();
 }
+
+function generate(){
+ const length=Number(document.getElementById("length").value);
+ const chars="abcdefghijklmnopqrstuvwxyz0123456789_.";
+ const set=new Set();
+
+ while(set.size<40){
+  let name="";
+  for(let i=0;i<length;i++){
+   name+=chars[Math.floor(Math.random()*chars.length)];
+  }
+  if(!name.startsWith(".")&&!name.endsWith(".")&&!name.includes("..")){
+   set.add(name);
+  }
+ }
+
+ names=[...set].map(name=>({name,status:"غير مفحوص"}));
+ render();
+}
+
 generate();
 </script>
 </body>
